@@ -1,0 +1,72 @@
+# Despliegue completo: SQL Server 2025 + instalacion de la base + pagina web
+#   1) cp docker.env.example .env   (y cambia las contrasenas)
+#   2) docker compose up -d --build
+# Guia completa: deploy/DESPLIEGUE.md
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: horarios-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"                 # edicion gratuita para desarrollo/escuela
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD:?Falta SA_PASSWORD en .env}"
+      TZ: "America/Tijuana"
+    ports:
+      # Por defecto solo accesible desde el propio servidor.
+      # SQL_BIND=<IP del servidor en tu red> para conectarte con SSMS desde tu casa.
+      # NUNCA abras este puerto a internet.
+      - "${SQL_BIND:-127.0.0.1}:${SQL_PORT:-1433}:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  # Corre una sola vez: instala la base (00_INSTALAR_TODO.sql) si no existe,
+  # crea el usuario de la app y pone la contrasena del administrador.
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: horarios-db-init
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "/deploy/init-db.sh"]
+    environment:
+      SA_PASSWORD: "${SA_PASSWORD}"
+      APP_DB_PASSWORD: "${APP_DB_PASSWORD:?Falta APP_DB_PASSWORD en .env}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Falta ADMIN_PASSWORD en .env}"
+      REINSTALAR: "${REINSTALAR:-0}"
+    volumes:
+      - ./database:/database:ro
+      - ./deploy:/deploy:ro
+    restart: "no"
+
+  web:
+    build: .
+    image: horarios-itt-web
+    container_name: horarios-web
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      DB_SERVER: "sqlserver"
+      DB_NAME: "HorariosITT"
+      DB_USER: "horarios_app"
+      DB_PASS: "${APP_DB_PASSWORD}"
+      DB_DRIVER: "ODBC Driver 18 for SQL Server"
+      SECRET_KEY: "${SECRET_KEY:?Falta SECRET_KEY en .env}"
+      DETRAS_DE_PROXY: "1"
+      COOKIE_SEGURA: "${COOKIE_SEGURA:-1}"
+      DEMO_LOGIN: "${DEMO_LOGIN:-alumnos}"
+      TZ: "America/Tijuana"
+    ports:
+      - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-8000}:8000"
+    restart: unless-stopped
+
+volumes:
+  sqldata:

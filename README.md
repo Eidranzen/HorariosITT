@@ -28,13 +28,29 @@ HorariosITT/
 ├── templates/                    pantallas (HTML)
 ├── static/css/estilo.css
 ├── requirements.txt
-├── .env.example
-└── iniciar.bat                   instala y arranca en Windows
+├── .env.example                  configuración para correrlo en Windows
+├── iniciar.bat                   instala y arranca en Windows
+├── Dockerfile                    imagen de la página (gunicorn + ODBC 18)
+├── docker-compose.yml            SQL Server 2025 + instalación de la base + página
+├── docker.env.example            configuración para Docker
+└── deploy/
+    ├── DESPLIEGUE.md             guía para el servidor con Nginx Proxy Manager
+    ├── init-db.sh                instala la base automáticamente en Docker
+    └── post-install.sql          usuario de la app y contraseña del admin
 ```
 
 ---
 
 ## Instalación
+
+Hay dos formas de correrlo:
+
+| Forma | Para qué | Cómo |
+|---|---|---|
+| **Local en Windows** | Trabajar y demostrar desde tu laptop con SSMS | Pasos 1 y 2 de abajo |
+| **Docker** | El servidor (`horarios.eidranzen.com` con Nginx Proxy Manager) o tu PC con Docker Desktop | [`deploy/DESPLIEGUE.md`](deploy/DESPLIEGUE.md) |
+
+Las dos usan exactamente los mismos scripts SQL y la misma página.
 
 ### 1. Base de datos (SSMS)
 1. Abre **SQL Server Management Studio** y conéctate a tu servidor.
@@ -64,7 +80,7 @@ Por defecto se conecta a `localhost` con **autenticación de Windows** (igual qu
 | Usuario | Contraseña | Rol |
 |---|---|---|
 | E001, E002, E003, E004 | 1234 | Alumno |
-| admin | admin123 | Administrador |
+| admin | admin123 (en Docker es la que pongas en `ADMIN_PASSWORD`) | Administrador |
 
 E004 es un alumno de nuevo ingreso que **requiere aula accesible** (sirve para demostrar la reasignación de aulas).
 

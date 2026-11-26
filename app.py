@@ -11,6 +11,7 @@ from functools import wraps
 from dotenv import load_dotenv
 from flask import (Flask, flash, redirect, render_template, request,
                    session, url_for)
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 import db
 from db import ErrorBD
@@ -19,6 +20,17 @@ load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "cambia-esta-clave")
+
+# Detras de un proxy inverso (Nginx Proxy Manager) se respetan https y el dominio original
+if os.getenv("DETRAS_DE_PROXY") == "1":
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+if os.getenv("COOKIE_SEGURA") == "1":
+    app.config.update(SESSION_COOKIE_SECURE=True, SESSION_COOKIE_HTTPONLY=True,
+                      SESSION_COOKIE_SAMESITE="Lax")
+
+# Que usuarios de prueba se muestran en el login:
+#   completo = alumnos y admin (local) · alumnos = solo alumnos (servidor publico) · ninguno
+DEMO_LOGIN = os.getenv("DEMO_LOGIN", "completo")
 
 DIAS = [("Hor_lun", "Lunes"), ("Hor_mar", "Martes"), ("Hor_mie", "Miércoles"),
         ("Hor_jue", "Jueves"), ("Hor_vie", "Viernes")]
@@ -119,7 +131,7 @@ def rejilla_paquetes(grupos):
 
 @app.context_processor
 def contexto_global():
-    return {"DIAS": DIAS, "PROCESOS": PROCESOS}
+    return {"DIAS": DIAS, "PROCESOS": PROCESOS, "DEMO_LOGIN": DEMO_LOGIN}
 
 
 @app.errorhandler(ErrorBD)
@@ -135,6 +147,16 @@ def inicio():
     if "usuario" not in session:
         return redirect(url_for("login"))
     return redirect(url_for("admin_inicio" if session["rol"] == "ADMIN" else "alumno_inicio"))
+
+
+@app.route("/salud")
+def salud():
+    """Para revisar que la app y la base de datos responden."""
+    try:
+        db.consultar("SELECT 1 AS ok")
+        return {"app": "ok", "base_de_datos": "ok"}
+    except ErrorBD as e:
+        return {"app": "ok", "base_de_datos": str(e)}, 503
 
 
 @app.route("/login", methods=["GET", "POST"])
