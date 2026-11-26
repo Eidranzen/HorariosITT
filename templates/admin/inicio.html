@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block titulo %}Resumen{% endblock %}
+{% block contenido %}
+<h1>Panel de administración</h1>
+<p class="sub">Generación de paquetes, asignación de maestros y opciones de horario.</p>
+{{ m.selector_periodo(periodos, periodo, 'admin_inicio') }}
+
+<div class="cuadricula">
+  <div class="dato"><div class="valor">{{ r.Paquetes }}</div><div class="etq">Paquetes</div></div>
+  <div class="dato"><div class="valor">{{ r.Grupos }}</div><div class="etq">Grupos abiertos</div></div>
+  <div class="dato {{ 'alerta' if r.Sin_maestro }}"><div class="valor">{{ r.Sin_maestro }}</div><div class="etq">Grupos con maestro pendiente</div></div>
+  <div class="dato {{ 'alerta' if r.Sin_aula }}"><div class="valor">{{ r.Sin_aula }}</div><div class="etq">Grupos sin aula</div></div>
+  <div class="dato"><div class="valor">{{ r.Con_opciones }} / {{ r.Alumnos }}</div><div class="etq">Alumnos con opciones</div></div>
+  <div class="dato"><div class="valor">{{ r.Inscritos }}</div><div class="etq">Alumnos inscritos</div></div>
+</div>
+
+<h2>Flujo del sistema</h2>
+<div class="tarjeta">
+  <ol style="margin:0; padding-left:1.2rem; line-height:1.9">
+    <li><a href="{{ url_for('admin_paquetes', periodo=periodo) }}">Crear paquetes</a>: con la demanda de grupos y la disponibilidad de maestros se arman los grupos de cada semestre.</li>
+    <li><a href="{{ url_for('admin_grupos', periodo=periodo) }}">Asignar maestros</a> a grupos ya existentes (los que nadie puede dar quedan como pendientes).</li>
+    <li><a href="{{ url_for('admin_grupos', periodo=periodo) }}">Asignar aulas</a> sin choques; laboratorios para las materias que los requieren.</li>
+    <li><a href="{{ url_for('admin_alumnos', periodo=periodo) }}">Generar opciones de horario</a> para cada alumno según su kárdex, la retícula y los grupos abiertos.</li>
+    <li>El alumno elige una opción y queda inscrito; si requiere accesibilidad se reubican sus aulas.</li>
+  </ol>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block titulo %}Maestros{% endblock %}
+{% block contenido %}
+<h1>Maestros</h1>
+<p class="sub">Disponibilidad y materias en orden de preferencia (como la hoja “asigna maestro” del Excel) y carga asignada en el periodo.</p>
+{{ m.selector_periodo(periodos, periodo, 'admin_maestros') }}
+
+<div class="desplazable">
+<table class="tabla">
+  <thead>
+    <tr><th>Maestro</th>{% for h in horas %}<th>{{ h }}</th>{% endfor %}<th>Grupos asignados en {{ periodo }}</th></tr>
+  </thead>
+  <tbody>
+  {% for clave, mt in maestros.items() %}
+    <tr>
+      <td><b>{{ clave }}</b><br><span style="color:#66788a">{{ mt.info.Nombre }}</span></td>
+      {% for h in horas %}
+        <td>
+          {% set mats = mt.horas.get(h) %}
+          {% if mats %}{% for c in mats.split(' ') %}<span class="chip" style="background: {{ c | color }}; margin:1px">{{ c }}</span>{% endfor %}
+          {% else %}<span style="color:#b8c0cc">—</span>{% endif %}
+        </td>
+      {% endfor %}
+      <td>
+        {% for c in mt.carga %}
+          <div><span class="chip" style="background: {{ c.Clave_materia | color }}; width:22px; height:22px; font-size:.75rem">{{ c.Clave_materia }}</span>
+               Gpo {{ c.Grupo }} · {{ c.Horario }}</div>
+        {% else %}<span style="color:#b8c0cc">sin grupos</span>{% endfor %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p style="color:#66788a; font-size:.85rem">Las letras en cada hora están ordenadas por preferencia del maestro (la primera es la que más prefiere).</p>
+{% endblock %}

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Error · Horarios ITT</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body class="login-fondo">
+  <div class="login" style="width:520px">
+    <h1>Problema con la base de datos</h1>
+    <div class="mensaje error">{{ mensaje }}</div>
+    <p style="text-align:left">Revisa que SQL Server esté encendido, que la base <b>HorariosITT</b> exista
+       (ejecuta <code>database/00_INSTALAR_TODO.sql</code> en SSMS) y que el archivo <code>.env</code> tenga el servidor correcto.</p>
+    <a class="boton" href="{{ url_for('inicio') }}">Reintentar</a>
+  </div>
+</body>
+</html>

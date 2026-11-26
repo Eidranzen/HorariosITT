@@ -1,0 +1,69 @@
+{# Horario semanal: tabla hora x dia #}
+{% macro semana(rejilla, mostrar_aula=true) %}
+<table class="semana">
+  <thead><tr><th></th>{% for col, dia in DIAS %}<th>{{ dia }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for hora, dias in rejilla.items() %}
+    <tr>
+      <td class="hora">{{ hora }}</td>
+      {% for col, dia in DIAS %}
+        <td class="celda">
+          {% for g in dias[col] %}
+            <div class="clase" style="background: {{ g.Clave_materia | color }}">
+              <b>{{ g.Clave_materia }} · {{ g.Nombre_materia }}</b>
+              <div class="det">Gpo {{ g.Grupo }}{% if mostrar_aula %} · {{ g.Aula or 'sin aula' }}{% endif %}</div>
+              <div class="det">{{ g.Maestro if g.Maestro != 'PEND' else 'Maestro por asignar' }}</div>
+            </div>
+          {% endfor %}
+        </td>
+      {% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{# Selector de periodo #}
+{% macro selector_periodo(periodos, periodo, endpoint) %}
+<form class="periodo" method="get" action="{{ url_for(endpoint) }}">
+  <label for="periodo"><b>Periodo:</b></label>
+  <select name="periodo" id="periodo" onchange="this.form.submit()">
+    {% for p in periodos %}
+      <option value="{{ p.Clave_periodo }}" {{ 'selected' if p.Clave_periodo == periodo }}>
+        {{ p.Clave_periodo }} · {{ p.Descripcion }}{{ ' (activo)' if p.Activo }}
+      </option>
+    {% endfor %}
+  </select>
+</form>
+{% endmacro %}
+
+{# Tabla de paquetes: hora x paquete #}
+{% macro tabla_paquetes(paquetes, tabla) %}
+<div class="desplazable" style="padding:.4rem; background:#fff">
+<table class="paquetes">
+  <thead><tr><th style="background:none"></th>{% for p in paquetes %}<th>Paquete {{ p }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for hora, fila in tabla.items() %}
+    <tr>
+      <td class="hora">{{ hora }}</td>
+      {% for p in paquetes %}
+        {% set g = fila[p] %}
+        <td class="casilla">
+          {% if g %}
+            <span class="chip" style="background: {{ g.Materia | color }}">{{ g.Materia }}</span>
+            <span style="margin-left:.3rem">Gpo {{ g.Grupo }}</span><br>
+            {% if g.Maestro == 'PEND' %}<span class="pend">Maestro PENDIENTE</span>{% else %}{{ g.Maestro }}{% endif %}
+            {% if g.Aula %} · {{ g.Aula }}{% endif %}
+          {% else %}<span style="color:#b8c0cc">libre</span>{% endif %}
+        </td>
+      {% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endmacro %}
+
+{% macro prioridad(n) %}
+  <span class="etiqueta {{ 'e-error' if n == 1 else ('e-aviso' if n == 2 else 'e-gris') }}">Prioridad {{ n }}</span>
+{% endmacro %}

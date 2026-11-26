@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block titulo %}Opciones de horario{% endblock %}
+{% block contenido %}
+<h1>Opciones de horario</h1>
+<p class="sub">Periodo {{ periodo.Clave_periodo if periodo }} · Las opciones se arman sin choques de horario,
+  poniendo primero las materias reprobadas.</p>
+
+<div class="tarjeta">
+  <div class="encabezado-op">
+    <h3 style="margin:0">Materias que puedes cursar</h3>
+    <form method="post" action="{{ url_for('alumno_generar') }}">
+      <button class="boton {{ 'sec' if opciones else 'dorado' }}">{{ 'Volver a generar' if opciones else 'Generar opciones' }}</button>
+    </form>
+  </div>
+  <div class="acciones">
+    {% for mt in materias %}
+      <span class="etiqueta {{ 'e-error' if mt.Prioridad == 1 else ('e-aviso' if mt.Prioridad == 2 else 'e-gris') }}"
+            title="{{ mt.Tipo_curso }}">{{ mt.Clave_materia }} · {{ mt.Nombre }} · P{{ mt.Prioridad }}</span>
+    {% else %}
+      <span>No tienes materias pendientes.</span>
+    {% endfor %}
+  </div>
+</div>
+
+{% if opciones %}
+  <div class="pestanas">
+    {% for letra, op in opciones.items() %}
+      <button class="pestana {{ 'activa' if loop.first }}" data-op="{{ letra }}">
+        Opción {{ letra }}<span class="mini">{{ op.num_materias }} mat.</span>
+        {% if op.inscrita %}<span class="etiqueta e-ok" style="margin-left:.3rem">inscrita</span>{% endif %}
+      </button>
+    {% endfor %}
+  </div>
+  {% for letra, op in opciones.items() %}
+    <div class="panel {{ 'activo' if loop.first }}" id="op-{{ letra }}">
+      <div class="encabezado-op">
+        <div>
+          <b>Opción {{ letra }}</b> · {{ op.num_materias }} materias ·
+          {{ op.prio1 }} de prioridad 1 · puntaje {{ op.puntaje }} <span style="color:#66788a">(menor es mejor)</span>
+        </div>
+        {% if op.inscrita %}
+          <span class="etiqueta e-ok">Esta es tu carga actual</span>
+        {% else %}
+          <form method="post" action="{{ url_for('alumno_inscribir') }}"
+                onsubmit="return confirm('¿Inscribirte con la opción {{ letra }}? Si ya tenías carga, se reemplaza.')">
+            <input type="hidden" name="letra" value="{{ letra }}">
+            <button class="boton dorado">Inscribirme con esta opción</button>
+          </form>
+        {% endif %}
+      </div>
+      {% for aviso in op.avisos %}<div class="mensaje aviso">{{ aviso }}</div>{% endfor %}
+      {{ m.semana(op.rejilla) }}
+      <div class="desplazable" style="margin-top:1rem">
+        <table class="tabla">
+          <thead><tr><th>Materia</th><th>Grupo</th><th>Paquete</th><th>Prioridad</th><th>Horario</th><th>Maestro</th><th>Aula</th><th>Lugares</th></tr></thead>
+          <tbody>
+          {% for g in op.grupos %}
+            <tr>
+              <td><span class="chip" style="background: {{ g.Clave_materia | color }}">{{ g.Clave_materia }}</span> {{ g.Nombre_materia }}</td>
+              <td>{{ g.Grupo }}</td><td>{{ g.Paquete }}</td><td>{{ m.prioridad(g.Prioridad) }}</td>
+              <td>{{ g.Hor_lun or g.Hor_mar }}</td>
+              <td>{{ g.Nombre_maestro }}</td>
+              <td>{{ g.Aula or '—' }}{% if g.Aula_accesible == 0 %} <span class="etiqueta e-gris">planta alta</span>{% endif %}</td>
+              <td>{{ g.Lugares }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endfor %}
+{% elif materias %}
+  <div class="tarjeta">Aún no hay opciones generadas. Presiona <b>Generar opciones</b>.</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('.pestana').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.pestana').forEach(function (x) { x.classList.remove('activa'); });
+      document.querySelectorAll('.panel').forEach(function (x) { x.classList.remove('activo'); });
+      b.classList.add('activa');
+      document.getElementById('op-' + b.dataset.op).classList.add('activo');
+    });
+  });
+</script>
+{% endblock %}

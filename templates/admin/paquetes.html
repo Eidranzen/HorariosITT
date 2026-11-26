@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block titulo %}Crear paquetes{% endblock %}
+{% block contenido %}
+<h1>Creación de paquetes</h1>
+<p class="sub">Paso 1: cuántos grupos abrir de cada materia. Paso 2–4: el algoritmo los acomoda en paquetes según la disponibilidad de los maestros.</p>
+{{ m.selector_periodo(periodos, periodo, 'admin_paquetes') }}
+
+<div class="tarjeta">
+  <h3>Demanda de grupos</h3>
+  <form method="post" action="{{ url_for('admin_demanda') }}">
+    <input type="hidden" name="periodo" value="{{ periodo }}">
+    <div class="desplazable" style="margin-bottom:.8rem">
+    <table class="tabla">
+      <thead><tr><th>Sem</th><th>Materia</th><th>Alumnos estimados</th><th>Grupos requeridos</th><th>Origen</th><th>Grupos creados</th></tr></thead>
+      <tbody>
+      {% for d in demanda %}
+        <tr>
+          <td>{{ d.Semestre }}</td>
+          <td><span class="chip" style="background: {{ d.Clave_materia | color }}">{{ d.Clave_materia }}</span> {{ d.Nombre }}</td>
+          <td>{{ d.Alumnos_estimados if d.Alumnos_estimados is not none else '—' }}</td>
+          <td><input type="number" min="0" max="26" name="req_{{ d.Clave_materia }}" value="{{ d.Grupos_requeridos or 0 }}" style="width:80px"></td>
+          <td>{{ d.Origen or '—' }}</td>
+          <td>{{ d.Grupos_creados }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <div class="acciones">
+      <button class="boton sec" name="accion" value="guardar">Guardar demanda</button>
+      <span style="margin-left:1rem">Cupo por grupo</span>
+      <input type="number" name="cupo" value="30" min="1" max="200" style="width:80px">
+      <button class="boton sec" name="accion" value="calcular">Calcular desde el kárdex</button>
+    </div>
+  </form>
+</div>
+
+<div class="tarjeta">
+  <h3>Generar paquetes</h3>
+  {% if inscritos %}
+    <div class="mensaje aviso">Este periodo ya tiene {{ inscritos }} inscripciones; no se pueden recrear los paquetes.</div>
+  {% else %}
+  <form method="post" action="{{ url_for('admin_crear_paquetes') }}"
+        onsubmit="return confirm('Se borrarán los grupos actuales de {{ periodo }} y se crearán de nuevo. ¿Continuar?')">
+    <input type="hidden" name="periodo" value="{{ periodo }}">
+    <div class="acciones">
+      <label>Días de clase</label>
+      <select name="dias"><option value="5">Lunes a viernes</option><option value="4">Lunes a jueves</option></select>
+      <label style="margin-left:.6rem">Cupo</label>
+      <input type="number" name="cupo" value="30" min="1" max="200" style="width:80px">
+      <button class="boton dorado">Crear paquetes</button>
+    </div>
+  </form>
+  {% endif %}
+</div>
+
+{% if paquetes %}
+  <h2>Paquetes del periodo {{ periodo }}</h2>
+  {{ m.tabla_paquetes(paquetes, tabla) }}
+  <p><a href="{{ url_for('admin_bitacora', periodo=periodo, proceso='CREAR_PAQUETES') }}">Ver el paso a paso en la bitácora →</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block titulo %}Grupos y horarios{% endblock %}
+{% block contenido %}
+<h1>Grupos y horarios</h1>
+<p class="sub">Equivalente a la tabla Horario_grupos, ahora con maestro y aula.</p>
+{{ m.selector_periodo(periodos, periodo, 'admin_grupos') }}
+
+<div class="tarjeta">
+  <h3>Procesos</h3>
+  <div class="acciones">
+    {% for accion, texto, cls in [
+        ('asignar_maestros', 'Asignar maestros', 'dorado'),
+        ('asignar_aulas', 'Asignar aulas', ''),
+        ('reasignar_aulas', 'Reasignar aulas accesibles', 'sec'),
+        ('generar_opciones', 'Generar opciones de todos los alumnos', 'sec')] %}
+      <form class="linea" method="post" action="{{ url_for('admin_accion') }}">
+        <input type="hidden" name="periodo" value="{{ periodo }}">
+        <input type="hidden" name="accion" value="{{ accion }}">
+        <button class="boton {{ cls }}">{{ texto }}</button>
+      </form>
+    {% endfor %}
+  </div>
+  <p style="color:#66788a; font-size:.85rem; margin:.7rem 0 0">“Asignar maestros” y “Asignar aulas” empiezan de cero y dejan el detalle paso a paso en la bitácora.</p>
+</div>
+
+{% if grupos %}
+  <h2>Paquetes</h2>
+  {{ m.tabla_paquetes(paquetes, tabla) }}
+
+  <h2>Detalle de grupos</h2>
+  <div class="desplazable">
+  <table class="tabla">
+    <thead><tr><th>Paquete</th><th>Materia</th><th>Grupo</th><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th>
+               <th>Maestro</th><th>Aula</th><th>Inscritos</th></tr></thead>
+    <tbody>
+    {% for g in grupos %}
+      <tr>
+        <td>{{ g.paquete }}</td>
+        <td><span class="chip" style="background: {{ g.Materia | color }}">{{ g.Materia }}</span> {{ g.Nombre_materia }}</td>
+        <td>{{ g.Grupo }}</td>
+        <td>{{ g.Hor_lun or '' }}</td><td>{{ g.Hor_mar or '' }}</td><td>{{ g.Hor_mie or '' }}</td><td>{{ g.Hor_jue or '' }}</td><td>{{ g.Hor_vie or '' }}</td>
+        <td>{% if g.Maestro == 'PEND' %}<span class="etiqueta e-error">PENDIENTE</span>{% else %}{{ g.Maestro }} · {{ g.Nombre_maestro }}{% endif %}</td>
+        <td>{% if g.Aula %}{{ g.Aula }} {% if g.Accesible %}<span class="etiqueta e-ok">accesible</span>{% endif %}
+            {% else %}<span class="etiqueta e-aviso">sin aula</span>{% endif %}</td>
+        <td>{{ g.Inscritos }} / {{ g.Cupo }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% else %}
+  <div class="tarjeta">No hay grupos en este periodo. Créalos en <a href="{{ url_for('admin_paquetes', periodo=periodo) }}">Crear paquetes</a>.</div>
+{% endif %}
+{% endblock %}

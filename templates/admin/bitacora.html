@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block titulo %}Bitácora{% endblock %}
+{% block contenido %}
+<h1>Bitácora de procesos</h1>
+<p class="sub">Cada decisión que tomaron los algoritmos, paso a paso (como en las presentaciones del profesor).</p>
+
+<form class="periodo" method="get" action="{{ url_for('admin_bitacora') }}">
+  <label><b>Periodo:</b></label>
+  <select name="periodo" onchange="this.form.submit()">
+    {% for p in periodos %}<option value="{{ p.Clave_periodo }}" {{ 'selected' if p.Clave_periodo == periodo }}>{{ p.Clave_periodo }}</option>{% endfor %}
+  </select>
+  <label style="margin-left:.6rem"><b>Proceso:</b></label>
+  <select name="proceso" onchange="this.form.submit()">
+    {% for clave, nombre in PROCESOS.items() %}<option value="{{ clave }}" {{ 'selected' if clave == proceso }}>{{ nombre }}</option>{% endfor %}
+  </select>
+</form>
+
+{% if registros %}
+  <ol class="pasos">
+    {% for r in registros %}
+      <li class="{{ 'pend' if 'PENDIENTE' in r.Mensaje or 'NO hay' in r.Mensaje or 'SIN LUGAR' in r.Mensaje }}">{{ r.Mensaje }}</li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <div class="tarjeta">No hay registros de este proceso para {{ periodo }}.</div>
+{% endif %}
+{% endblock %}

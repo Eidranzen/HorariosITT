@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block titulo %}Alumnos{% endblock %}
+{% block contenido %}
+<h1>Alumnos</h1>
+<p class="sub">Avance y estado de reinscripción de cada alumno.</p>
+{{ m.selector_periodo(periodos, periodo, 'admin_alumnos') }}
+
+<div class="acciones" style="margin-bottom:1rem">
+  <form class="linea" method="post" action="{{ url_for('admin_accion') }}">
+    <input type="hidden" name="periodo" value="{{ periodo }}">
+    <input type="hidden" name="accion" value="generar_opciones">
+    <button class="boton dorado">Generar opciones de todos</button>
+  </form>
+</div>
+
+<div class="desplazable">
+<table class="tabla">
+  <thead><tr><th>No. control</th><th>Nombre</th><th>Estatus</th><th>Materias a cursar</th><th>Por recursar</th>
+             <th>Opciones</th><th>Inscrito</th><th>Accesibilidad</th><th></th></tr></thead>
+  <tbody>
+  {% for a in alumnos %}
+    <tr>
+      <td><b>{{ a.Num_control }}</b></td><td>{{ a.Nombre }}</td><td>{{ a.Estatus }}</td>
+      <td>{{ a.A_cursar }}</td>
+      <td>{% if a.Reprobadas %}<span class="etiqueta e-error">{{ a.Reprobadas }}</span>{% else %}0{% endif %}</td>
+      <td>{{ a.Opciones }}</td>
+      <td>{% if a.Inscritas %}<span class="etiqueta e-ok">{{ a.Inscritas }} materias</span>{% else %}<span class="etiqueta e-gris">no</span>{% endif %}</td>
+      <td>{% if a.Requiere_accesibilidad %}<span class="etiqueta e-aviso">requiere</span>{% endif %}</td>
+      <td><a href="{{ url_for('admin_alumno_detalle', nc=a.Num_control, periodo=periodo) }}">ver opciones →</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

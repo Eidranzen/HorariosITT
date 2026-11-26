@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}Retícula y kárdex{% endblock %}
+{% block contenido %}
+<h1>Retícula y kárdex</h1>
+<p class="sub">Así va tu avance. Una materia está bloqueada si su prerrequisito no está aprobado.</p>
+
+<div class="leyenda">
+  <span class="l-ap">Aprobada</span><span class="l-re">Reprobada (recursar)</span>
+  <span class="l-di">Disponible para cursar</span><span class="l-bl">Bloqueada por prerrequisito</span>
+</div>
+
+<div class="reticula">
+  {% for sem, materias in semestres.items() %}
+    <div class="semestre">
+      <h3>Semestre {{ sem }}</h3>
+      {% for m in materias %}
+        <div class="materia {{ m.Estado }}">
+          <div class="nom"><span class="chip" style="background: {{ m.Clave_materia | color }}">{{ m.Clave_materia }}</span> {{ m.Nombre }}</div>
+          <div class="info">
+            {{ m.Creditos }} créditos
+            {% if m.Calificacion is not none %} · Calif. {{ m.Calificacion }}{% endif %}
+            {% if m.Prerequisitos %} · Requiere: {{ m.Prerequisitos }}{% endif %}
+          </div>
+          <div class="info">
+            {% if m.Estado == 'APROBADA' %}<span class="etiqueta e-ok">Aprobada</span>
+            {% elif m.Estado == 'REPROBADA' %}<span class="etiqueta e-error">Reprobada · prioridad {{ m.Prioridad }}</span>
+            {% elif m.Estado == 'DISPONIBLE' %}<span class="etiqueta e-info">Disponible · prioridad {{ m.Prioridad }}</span>
+            {% else %}<span class="etiqueta e-gris">Bloqueada</span>{% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>
+
+<h2>Kárdex</h2>
+<div class="desplazable">
+<table class="tabla">
+  <thead><tr><th>Periodo</th><th>Clave</th><th>Materia</th><th>Semestre</th><th>Créditos</th><th>Calificación</th><th>Tipo</th><th>Estado</th></tr></thead>
+  <tbody>
+  {% for k in kardex %}
+    <tr>
+      <td>{{ k.Clave_periodo }}</td><td>{{ k.Clave_materia }}</td><td>{{ k.Materia }}</td><td>{{ k.Semestre }}</td>
+      <td>{{ k.Creditos }}</td><td>{{ k.Calificacion }}</td><td>{{ k.Tipo_curso }}</td>
+      <td><span class="etiqueta {{ 'e-ok' if k.Estado == 'APROBADA' else 'e-error' }}">{{ k.Estado }}</span></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8">Sin materias cursadas todavía (alumno de nuevo ingreso).</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

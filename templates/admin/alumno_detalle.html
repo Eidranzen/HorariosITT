@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block titulo %}{{ alumno.Num_control }}{% endblock %}
+{% block contenido %}
+<p><a href="{{ url_for('admin_alumnos', periodo=periodo) }}">← Alumnos</a></p>
+<h1>{{ alumno.Num_control }} · {{ alumno.Nombre }}</h1>
+<p class="sub">Opciones de horario del periodo {{ periodo }} (mismo formato que el ejemplo del profesor).</p>
+
+<div class="tarjeta">
+  <h3>Materias a cursar y prioridad</h3>
+  <table class="tabla" style="max-width:520px">
+    <thead><tr><th>Clave</th><th>Materia</th><th>Semestre</th><th>Prioridad</th><th>Tipo</th></tr></thead>
+    <tbody>
+    {% for mt in materias %}
+      <tr><td>{{ mt.Clave_materia }}</td><td>{{ mt.Nombre }}</td><td>{{ mt.Semestre }}</td>
+          <td>{{ m.prioridad(mt.Prioridad) }}</td><td>{{ mt.Tipo_curso }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% for letra, grupos in opciones.items() %}
+  <div class="tarjeta">
+    <h3>Opción {{ letra }} · {{ grupos[0].Num_materias }} materias · puntaje {{ grupos[0].Puntaje }}</h3>
+    <table class="tabla">
+      <thead><tr><th>pr</th><th>per</th><th>paq</th><th>mat</th><th>gpo</th><th>h_lun</th><th>h_mar</th><th>h_mie</th><th>h_jue</th><th>h_vie</th><th>maestro</th><th>aula</th></tr></thead>
+      <tbody>
+      {% for g in grupos %}
+        <tr><td>{{ g.Prioridad }}</td><td>{{ g.Clave_periodo }}</td><td>{{ g.Paquete }}</td>
+            <td><span class="chip" style="background: {{ g.Clave_materia | color }}">{{ g.Clave_materia }}</span></td>
+            <td>{{ g.Grupo }}</td><td>{{ g.Hor_lun or '' }}</td><td>{{ g.Hor_mar or '' }}</td><td>{{ g.Hor_mie or '' }}</td>
+            <td>{{ g.Hor_jue or '' }}</td><td>{{ g.Hor_vie or '' }}</td><td>{{ g.Maestro }}</td><td>{{ g.Aula or '' }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="tarjeta">Este alumno aún no tiene opciones generadas para {{ periodo }}.</div>
+{% endfor %}
+{% endblock %}

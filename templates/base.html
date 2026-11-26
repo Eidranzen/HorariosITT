@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Portal de Horarios{% endblock %} · Horarios ITT</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <div class="logo">H</div>
+      <div>Portal de Horarios ITT<small>Proyecto final · Bases de Datos</small></div>
+    </div>
+    <div class="usuario">
+      <span>{{ session.nombre }}{% if session.num_control %} · {{ session.num_control }}{% endif %}</span>
+      <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+    </div>
+  </header>
+  <div class="contenedor">
+    <nav class="lateral">
+      {% set ep = request.endpoint %}
+      {% if session.rol == 'ALUMNO' %}
+        <div class="seccion">Alumno</div>
+        <a href="{{ url_for('alumno_inicio') }}" class="{{ 'activo' if ep == 'alumno_inicio' }}">Inicio</a>
+        <a href="{{ url_for('alumno_reticula') }}" class="{{ 'activo' if ep == 'alumno_reticula' }}">Retícula y kárdex</a>
+        <a href="{{ url_for('alumno_opciones') }}" class="{{ 'activo' if ep == 'alumno_opciones' }}">Opciones de horario</a>
+        <a href="{{ url_for('alumno_horario') }}" class="{{ 'activo' if ep == 'alumno_horario' }}">Mi horario</a>
+      {% else %}
+        <div class="seccion">Administración</div>
+        <a href="{{ url_for('admin_inicio') }}" class="{{ 'activo' if ep == 'admin_inicio' }}">Resumen</a>
+        <a href="{{ url_for('admin_grupos') }}" class="{{ 'activo' if ep == 'admin_grupos' }}">Grupos y horarios</a>
+        <a href="{{ url_for('admin_maestros') }}" class="{{ 'activo' if ep == 'admin_maestros' }}">Maestros</a>
+        <a href="{{ url_for('admin_paquetes') }}" class="{{ 'activo' if ep == 'admin_paquetes' }}">Crear paquetes</a>
+        <a href="{{ url_for('admin_alumnos') }}" class="{{ 'activo' if ep in ('admin_alumnos', 'admin_alumno_detalle') }}">Alumnos</a>
+        <a href="{{ url_for('admin_bitacora') }}" class="{{ 'activo' if ep == 'admin_bitacora' }}">Bitácora</a>
+      {% endif %}
+    </nav>
+    <main class="principal">
+      {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in mensajes %}<div class="mensaje {{ cat }}">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      {% block contenido %}{% endblock %}
+    </main>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

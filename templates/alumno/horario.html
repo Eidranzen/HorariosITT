@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block titulo %}Mi horario{% endblock %}
+{% block contenido %}
+<h1>Mi horario</h1>
+<p class="sub">Carga académica del periodo {{ periodo.Clave_periodo if periodo }}</p>
+
+{% if grupos %}
+  <div class="tarjeta">{{ m.semana(rejilla) }}</div>
+  <div class="desplazable">
+    <table class="tabla">
+      <thead><tr><th>Materia</th><th>Grupo</th><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Maestro</th><th>Aula</th></tr></thead>
+      <tbody>
+      {% for g in grupos %}
+        <tr>
+          <td><span class="chip" style="background: {{ g.Clave_materia | color }}">{{ g.Clave_materia }}</span> {{ g.Nombre_materia }}</td>
+          <td>{{ g.Grupo }}</td>
+          <td>{{ g.Hor_lun or '' }}</td><td>{{ g.Hor_mar or '' }}</td><td>{{ g.Hor_mie or '' }}</td><td>{{ g.Hor_jue or '' }}</td><td>{{ g.Hor_vie or '' }}</td>
+          <td>{{ g.Nombre_maestro }}</td>
+          <td>{{ g.Aula or '—' }}{% if g.Aula_accesible %} <span class="etiqueta e-ok">accesible</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <form method="post" action="{{ url_for('alumno_cancelar') }}" style="margin-top:1rem"
+        onsubmit="return confirm('¿Cancelar tu inscripción?')">
+    <button class="boton peligro">Cancelar inscripción</button>
+  </form>
+{% else %}
+  <div class="tarjeta">Todavía no estás inscrito. Ve a <a href="{{ url_for('alumno_opciones') }}">Opciones de horario</a> y elige una.</div>
+{% endif %}
+{% endblock %}
