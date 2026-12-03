@@ -23,7 +23,7 @@
     <div class="demo">
       <b>Usuarios de prueba</b><br>
       Alumnos: E001, E002, E003, E004 · contraseña <code>1234</code>
-      {% if DEMO_LOGIN == 'completo' %}<br>Administrador: admin · contraseña <code>admin123</code>{% endif %}
+      {% if DEMO_LOGIN == 'completo' %}<br>Administrador: admin · contraseña <code>{{ DEMO_ADMIN_PASSWORD }}</code>{% endif %}
     </div>
     {% endif %}
   </form>

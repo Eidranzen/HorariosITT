@@ -64,6 +64,7 @@ services:
       DETRAS_DE_PROXY: "1"
       COOKIE_SEGURA: "${COOKIE_SEGURA:-1}"
       DEMO_LOGIN: "${DEMO_LOGIN:-alumnos}"
+      DEMO_ADMIN_PASSWORD: "${ADMIN_PASSWORD}"   # solo se muestra en el login con DEMO_LOGIN=completo
       TZ: "America/Tijuana"
     ports:
       - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-8000}:8000"

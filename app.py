@@ -31,6 +31,8 @@ if os.getenv("COOKIE_SEGURA") == "1":
 # Que usuarios de prueba se muestran en el login:
 #   completo = alumnos y admin (local) · alumnos = solo alumnos (servidor publico) · ninguno
 DEMO_LOGIN = os.getenv("DEMO_LOGIN", "completo")
+# Contrasena del admin que se muestra en el login (en Docker viene de ADMIN_PASSWORD del .env)
+DEMO_ADMIN_PASSWORD = os.getenv("DEMO_ADMIN_PASSWORD", "admin123")
 
 DIAS = [("Hor_lun", "Lunes"), ("Hor_mar", "Martes"), ("Hor_mie", "Miércoles"),
         ("Hor_jue", "Jueves"), ("Hor_vie", "Viernes")]
@@ -132,7 +134,8 @@ def rejilla_paquetes(grupos):
 
 @app.context_processor
 def contexto_global():
-    return {"DIAS": DIAS, "PROCESOS": PROCESOS, "DEMO_LOGIN": DEMO_LOGIN}
+    return {"DIAS": DIAS, "PROCESOS": PROCESOS, "DEMO_LOGIN": DEMO_LOGIN,
+            "DEMO_ADMIN_PASSWORD": DEMO_ADMIN_PASSWORD}
 
 
 @app.errorhandler(ErrorBD)
