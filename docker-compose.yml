@@ -41,6 +41,7 @@ services:
       APP_DB_PASSWORD: "${APP_DB_PASSWORD:?Falta APP_DB_PASSWORD en .env}"
       ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Falta ADMIN_PASSWORD en .env}"
       REINSTALAR: "${REINSTALAR:-0}"
+      REINICIAR_DEMO: "${REINICIAR_DEMO:-0}"
     volumes:
       - ./database:/database:ro
       - ./deploy:/deploy:ro

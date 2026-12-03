@@ -22,7 +22,8 @@ HorariosITT/
 │   ├── 04_procedimientos.sql     los algoritmos
 │   ├── 05_datos.sql              datos del profesor + maestros, aulas y usuarios
 │   ├── 06_demostracion.sql       corre los 3 algoritmos y muestra resultados
-│   └── 07_pruebas.sql            24 pruebas automáticas (OK / FALLA)
+│   ├── 07_pruebas.sql            24 pruebas automáticas (OK / FALLA)
+│   └── 08_reinicio_demo.sql      sp_ReiniciarDemo: deja todo en cero sin borrar usuarios
 ├── app.py                        rutas de la página web
 ├── db.py                         conexión a SQL Server
 ├── templates/                    pantallas (HTML)
@@ -58,6 +59,8 @@ Las dos usan exactamente los mismos scripts SQL y la misma página.
 3. Ejecuta con **F5**. Se crea la base `HorariosITT` desde cero, se cargan los datos, se corren los algoritmos y al final aparece la tabla de **pruebas**: deben salir **24 de 24 OK**.
 
 > Puedes volver a ejecutarlo cuando quieras; borra la base y la crea otra vez.
+>
+> Para una demostración desde cero, después ejecuta `EXEC dbo.sp_ReiniciarDemo;` (o usa el botón *Reiniciar demostración* del admin): quedan los grupos del profesor sin maestro ni aula y todo se hace desde la página. El flujo en orden está en [`deploy/DESPLIEGUE.md`](deploy/DESPLIEGUE.md#7-demostración-en-equipo-todo-desde-la-plataforma).
 
 ### 2. Página web
 Necesitas **Python 3.10+** y el **ODBC Driver 18 for SQL Server** (normalmente ya viene con SSMS; si no, se descarga de Microsoft).

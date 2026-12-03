@@ -42,6 +42,7 @@ PROCESOS = {
     "CREAR_PAQUETES": "Creación de paquetes",
     "OPCIONES_ALUMNO": "Opciones de horario",
     "INSCRIPCION": "Inscripciones",
+    "REINICIO": "Reinicio de la demostración",
 }
 
 # Paleta para colorear materias (una por letra)
@@ -322,6 +323,22 @@ def admin_inicio():
           (SELECT COUNT(*) FROM dbo.Alumno WHERE Estatus = 'VIGENTE')                             AS Alumnos
     """, p, p, p, p, p, p)
     return render_template("admin/inicio.html", r=r, periodo=p, periodos=periodos())
+
+
+@app.route("/admin/reiniciar", methods=["POST"])
+@requiere("ADMIN")
+def admin_reiniciar():
+    """Deja la base en el estado inicial para volver a hacer la demostracion."""
+    if request.form.get("confirmar") != "REINICIAR":
+        flash("Para reiniciar escribe REINICIAR en el cuadro de confirmación.", "error")
+        return redirect(url_for("admin_inicio"))
+    try:
+        db.ejecutar("EXEC dbo.sp_ReiniciarDemo")
+        flash("Base reiniciada: grupos sin maestro ni aula, sin opciones ni inscripciones. "
+              "Sigue el flujo desde el paso 1.", "ok")
+    except ErrorBD as e:
+        flash(str(e), "error")
+    return redirect(url_for("admin_inicio"))
 
 
 @app.route("/admin/grupos")

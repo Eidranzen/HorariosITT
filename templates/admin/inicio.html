@@ -15,14 +15,28 @@
   <div class="dato"><div class="valor">{{ r.Inscritos }}</div><div class="etq">Alumnos inscritos</div></div>
 </div>
 
-<h2>Flujo del sistema</h2>
+<h2>Flujo de la demostración</h2>
 <div class="tarjeta">
   <ol style="margin:0; padding-left:1.2rem; line-height:1.9">
-    <li><a href="{{ url_for('admin_paquetes', periodo=periodo) }}">Crear paquetes</a>: con la demanda de grupos y la disponibilidad de maestros se arman los grupos de cada semestre.</li>
-    <li><a href="{{ url_for('admin_grupos', periodo=periodo) }}">Asignar maestros</a> a grupos ya existentes (los que nadie puede dar quedan como pendientes).</li>
-    <li><a href="{{ url_for('admin_grupos', periodo=periodo) }}">Asignar aulas</a> sin choques; laboratorios para las materias que los requieren.</li>
-    <li><a href="{{ url_for('admin_alumnos', periodo=periodo) }}">Generar opciones de horario</a> para cada alumno según su kárdex, la retícula y los grupos abiertos.</li>
-    <li>El alumno elige una opción y queda inscrito; si requiere accesibilidad se reubican sus aulas.</li>
+    <li><b>Crear paquetes</b> desde cero en <a href="{{ url_for('admin_paquetes', periodo='A-D 26') }}">A-D 26</a>
+        con la demanda (3/2/1) y la disponibilidad de los maestros. <span class="etiqueta e-gris">algoritmo 3</span></li>
+    <li><b>Asignar maestros</b> a los grupos ya existentes de <a href="{{ url_for('admin_grupos', periodo='E-J 26') }}">E-J 26</a>;
+        los que nadie puede dar quedan pendientes. <span class="etiqueta e-gris">algoritmo 2</span></li>
+    <li><b>Asignar aulas</b> en <a href="{{ url_for('admin_grupos', periodo='E-J 26') }}">E-J 26</a> (laboratorios para Programación y Base de datos).</li>
+    <li>Los <b>alumnos</b> entran, revisan su retícula, generan sus opciones y se inscriben. <span class="etiqueta e-gris">algoritmo 1</span></li>
+    <li>Revisar <a href="{{ url_for('admin_alumnos', periodo='E-J 26') }}">Alumnos</a>, la ocupación en
+        <a href="{{ url_for('admin_grupos', periodo='E-J 26') }}">Grupos</a> y la <a href="{{ url_for('admin_bitacora') }}">Bitácora</a>.</li>
   </ol>
+</div>
+
+<h2>Reiniciar demostración</h2>
+<div class="tarjeta">
+  <p style="margin-top:0">Deja la base como al inicio: los 24 grupos originales sin maestro ni aula, sin paquetes en A-D 26,
+     sin opciones ni inscripciones. Alumnos, kárdex, maestros, aulas y contraseñas no se tocan.</p>
+  <form method="post" action="{{ url_for('admin_reiniciar') }}" class="acciones"
+        onsubmit="return confirm('Se borrarán todas las inscripciones, opciones y asignaciones. ¿Continuar?')">
+    <input type="text" name="confirmar" placeholder="Escribe REINICIAR" autocomplete="off" required style="width:180px">
+    <button class="boton peligro">Reiniciar demostración</button>
+  </form>
 </div>
 {% endblock %}

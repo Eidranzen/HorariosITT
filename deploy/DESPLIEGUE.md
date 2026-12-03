@@ -74,11 +74,29 @@ y en NPM pon **Forward Hostname** = `horarios-web`, **Port** = `8000`. En ese ca
 | Ver si todo está corriendo | `docker compose ps` |
 | Ver errores de la página | `docker compose logs -f web` |
 | Actualizar después de un `git pull` | `docker compose up -d --build` |
-| Dejar la base como nueva (borra inscripciones y cambios) | `docker compose run --rm -e REINSTALAR=1 db-init` |
+| **Dejar todo en cero para la demostración** (no borra usuarios ni contraseñas) | `docker compose run --rm -e REINICIAR_DEMO=1 db-init` — o el botón *Reiniciar demostración* del admin |
+| Reinstalar la base completa (corre las 24 pruebas y la deja resuelta) | `docker compose run --rm -e REINSTALAR=1 db-init` |
+| Reinstalar y dejar en cero | `docker compose run --rm -e REINSTALAR=1 -e REINICIAR_DEMO=1 db-init` |
 | Apagar todo | `docker compose down` |
 | Apagar y **borrar la base** | `docker compose down -v` |
 
-## 7. Problemas comunes
+## 7. Demostración en equipo (todo desde la plataforma)
+Antes de empezar, deja la base en cero (botón *Reiniciar demostración* en el Resumen del admin, o el comando de arriba). Una persona entra como **admin** y cada quien como un alumno (**E001–E004**, contraseña `1234`).
+
+| # | Quién | Dónde | Qué hacer |
+|---|---|---|---|
+| 1 | Admin | Crear paquetes · periodo **A-D 26** | Revisar la demanda (3/2/1) → **Crear paquetes** → leer la bitácora (queda 1 grupo de F pendiente) |
+| 2 | Admin | Maestros | Mostrar la disponibilidad (igual que el Excel) |
+| 3 | Admin | Grupos y horarios · **E-J 26** | **Asignar maestros** → bitácora (5 pendientes) |
+| 4 | Admin | Grupos y horarios · **E-J 26** | **Asignar aulas** |
+| 5 | Alumnos | Inicio y Retícula | Cada uno explica su avance: reprobadas en rojo, bloqueadas en gris |
+| 6 | Alumnos | Opciones de horario | **Generar opciones** → comparar A–E → **Inscribirme** |
+| 7 | E004 | Mi horario | Sus aulas quedan en planta baja (se reasignan solas al inscribirse) |
+| 8 | Admin | Alumnos, Grupos, Bitácora | Ver quién se inscribió, inscritos por grupo y el paso a paso |
+
+Los pasos 3 y 4 van antes del 6 para que las opciones ya muestren maestro y aula.
+
+## 8. Problemas comunes
 - **`horarios-sqlserver` se reinicia en bucle:** casi siempre es que `SA_PASSWORD` no cumple las reglas de complejidad, o que falta RAM. Revisa con `docker compose logs sqlserver`.
 - **NPM muestra 502 Bad Gateway:** la IP o el puerto del Proxy Host están mal, o `horarios-web` no está corriendo. Prueba `curl http://IP_DE_LA_VM:8000/salud` desde la máquina de NPM.
 - **El login regresa a la misma pantalla sin error:** entraste por `http://` con `COOKIE_SEGURA=1`. Entra por `https://` (o pon `COOKIE_SEGURA=0` si pruebas sin NPM).

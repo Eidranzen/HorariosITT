@@ -24,6 +24,14 @@ else
     fi
 fi
 
+# El procedimiento de reinicio se instala/actualiza siempre (no borra nada por si solo)
+"${SQLCMD[@]}" -f 65001 -i /database/08_reinicio_demo.sql > /dev/null
+
+if [ "${REINICIAR_DEMO:-0}" = "1" ]; then
+    echo "Reiniciando la demostracion (todo en cero, sin borrar usuarios)..."
+    "${SQLCMD[@]}" -d HorariosITT -W -Q "EXEC dbo.sp_ReiniciarDemo"
+fi
+
 echo "Configurando usuario de la app y contrasena del administrador..."
 "${SQLCMD[@]}" -f 65001 -i /deploy/post-install.sql \
     -v APP_PASS="$APP_DB_PASSWORD" ADMIN_PASS="$ADMIN_PASSWORD"
